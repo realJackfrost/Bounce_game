@@ -32,5 +32,5 @@ class Mur:
         decalage = balle.rayon - distance      # de combien la balle est enfoncé 
         return direction_opposee, decalage, self.rebond
 
-    def dessiner(self, ecran):
-        pygame.draw.rect(ecran, self.couleur, self.rect)
+    def dessiner(self, ecran, camera):
+      pygame.draw.rect(ecran, self.couleur, camera.appliquer_rect(self.rect))

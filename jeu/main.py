@@ -3,6 +3,7 @@ from balle import Balle
 from murs import Mur
 from danger import obstacle_sommet
 from Interface import Interface
+from camera import Camera
 
 pygame.init()
 screen = pygame.display.set_mode((1000, 700))
@@ -14,32 +15,17 @@ etat = "Menu principal"
 
 
 murs = [
-    Mur(0, 0, 1000, 70),      # plafond
+    Mur(0, 0, 3000, 70),      # plafond
     Mur(0, 0, 50, 700),       # mur de gauche
-    Mur(1000,0,10,700),       # mur à droite (un peu) invisible
     Mur(0, 350, 500, 70),    # milieu
-    Mur(0, 651, 1000, 70,0.5)  # sol bis
+    Mur(0, 650, 3000, 70,0.5),    # sol bis
+    Mur(2950,0,10,700)
     
 ]
 
-"""
-murs = [
-    Mur(0, 0, 10, 700,0,(255,100,100)),      # 1
-    Mur(100, 0, 650, 10,0,(100,200,100)),       # 2
-    Mur(0,640,1000,60,0,(250,100,210)),       # 3
-    Mur(250, 570, 250, 130,0,(250,100,210)),    # 4
 
-#------------FIASCO---------------------
-
-    Mur(1000-161.8, 570, 161.8, 130,0,(250,100,210)),    # 5
-    Mur(1000-161.8*2, 470, 161.8*2, 200,0,(250,100,210)),    # 6
-    Mur(1000-161.8*3, 500, 161.8*3, 230,0,(250,100,210)),    # 7
-    
-]
-"""
-
-balle = Balle(100,100,30)#x+r,y+r
-
+balle = Balle(100,100)
+camera = Camera(largeur, limite_gauche=0, limite_droite=3000)
 
 
 obstacles = [
@@ -77,15 +63,17 @@ while running:
         balle.collisions(murs)
 
         # 3. Affichage
+        camera.suivre(balle)
+
         screen.fill("skyblue")
         for mur in murs:
-            mur.dessiner(screen)
-        balle.dessiner(screen)
+            mur.dessiner(screen, camera)
+        balle.dessiner(screen, camera)
 
         #Vérifier les collisisons avec les pics
 
         for obstacle in obstacles:
-            obstacle.dessiner(screen)
+            obstacle.dessiner(screen, camera)
             if obstacle.verifier_collision(balle):
                 balle.perdre_hp(obstacle)
         
