@@ -8,9 +8,10 @@ import pygame
 
 class obstacle_sommet:
 
-  def __init__(self, sommets, couleur=(250, 0, 0)):
+  def __init__(self, sommets, couleur=(250, 0, 0), degats=1):
     self.sommets = sommets
     self.couleur = couleur
+    self.degats = degats
     self.a_touche = False
 
     xs = [p[0] for p in sommets]
@@ -29,7 +30,7 @@ class obstacle_sommet:
 
     if self.rect.colliderect(balle_rect):
       if not self.a_touche:
-        self.a_touche = True
+        self.a_touche = False  # Reste prêt pour le prochain contact après téléportation
         return True
     else:
       self.a_touche = False

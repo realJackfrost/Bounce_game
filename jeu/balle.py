@@ -80,15 +80,15 @@ class Balle:
                 continue
             direction_opposee, decalage, rebond = resultat 
 
-            # 1. Se replacer au bord du mur
+            #  Se replacer au bord du mur
             self.position += direction_opposee * decalage
 
-            # 2. Annuler (ou inverser, si rebond) la vitesse qui rentre dans le mur
+            #  Annuler (ou inverser, si rebond) la vitesse qui rentre dans le mur
             vitesse_vers_mur = self.vitesse.dot(direction_opposee)
             if vitesse_vers_mur < 0:
                 self.vitesse -= (1 + rebond) * vitesse_vers_mur * direction_opposee
 
-            # 3. Si la surface regarde vers le haut, on est posé dessus
+            #  Si la surface regarde vers le haut, on est posé dessus
             if direction_opposee.y < -0.5:
                 self.est_au_sol = True
 
