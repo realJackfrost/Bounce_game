@@ -94,8 +94,10 @@ class Balle:
 
     # ---------- Affichage ----------
 
-    def dessiner(self, ecran):
-        pygame.draw.circle(ecran, self.couleur, self.position, self.rayon)
+    def dessiner(self, ecran, camera):
+      pygame.draw.circle(
+          ecran, self.couleur, camera.appliquer_point(self.position), self.rayon
+      )
 
     #----------------------Gestion des vies et reset ---------------------------------
 
@@ -111,4 +113,3 @@ class Balle:
         self.position = self.point_depart.copy()
         self.vitesse = pygame.Vector2(0,0)
         self.est_au_sol = False
-
