@@ -1,4 +1,6 @@
-  # ici nous allons créer la classe
+
+
+# ici nous allons créer la classe
 #définir tous ces attributs 
 #et créer toutes les méthodes (tout ce que la balle devra être capable de faire)
 
