@@ -104,8 +104,7 @@ class Balle:
     #----------------------Gestion des vies et reset ---------------------------------
 
     def perdre_hp(self, obstacle_sommet):
-        #if  obstacle_sommet.verifier_collision(self):
-        print("perdre_hp appelée, hp =", self.hp)
+        #print("perdre_hp appelée, hp =", self.hp)
         self.hp -= obstacle_sommet.degats
         self.reset()
 

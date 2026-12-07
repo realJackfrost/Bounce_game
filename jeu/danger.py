@@ -21,21 +21,11 @@ class obstacle_sommet:
     )
 
   def verifier_collision(self, balle):
-    balle_rect = pygame.Rect(
-        balle.position.x - balle.rayon,
-        balle.position.y - balle.rayon,
-        balle.rayon * 2,
-        balle.rayon * 2,
-    )
-
-    if self.rect.colliderect(balle_rect):
-      if not self.a_touche:
-        self.a_touche = False  # Reste prêt pour le prochain contact après téléportation
-        return True
-    else:
-      self.a_touche = False
-
+    for s in self.sommets:
+        if pygame.Vector2(s).distance_to(balle.position) < balle.rayon:
+            return True
     return False
+  
 
   def dessiner(self, ecran, camera):
     pygame.draw.polygon(
