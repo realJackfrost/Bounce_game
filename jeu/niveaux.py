@@ -67,7 +67,7 @@ class Checkpoint:
         )
         if not self.active and self.rect.colliderect(rect_balle):
             self.active = True
-            balle.point_depart = pygame.Vector2(self.rect.x, self.rect.y - 20)
+            balle.point_depart = pygame.Vector2(self.rect.centerx, self.rect.bottom - balle.rayon) #######---Modif---################
             print("Checkpoint activé !")
 
     def dessiner(self, ecran, camera):

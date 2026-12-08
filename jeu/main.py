@@ -22,8 +22,8 @@ bounce = Bounce(balle)
 camera = Camera(largeur, limite_gauche=0, limite_droite=10000)
 
 """Partie sons faites par Corentin"""
-hit = pygame.mixer.Sound('Sons/hit.wav')
-jump = pygame.mixer.Sound('Sons/jump.wav')
+hit = pygame.mixer.Sound('assets/sons/hit.wav')
+jump = pygame.mixer.Sound('assets/sons/jump.wav')
 
 """Volume du son"""
 jump.set_volume(0.5)
