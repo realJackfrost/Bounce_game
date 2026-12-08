@@ -1,10 +1,10 @@
 import pygame
 from balle import Balle
+from bounce import Bounce
 from camera import Camera
-from danger import obstacle_sommet
 from Interface import Interface
 from interfacefinjeu import Interfacefinjeu
-from murs import Mur
+from niveaux import GestionNiveaux
 
 pygame.init()
 screen = pygame.display.set_mode((1000, 700))
@@ -14,23 +14,21 @@ interface = Interface(largeur, hauteur)
 interfacefinjeu = Interfacefinjeu(largeur, hauteur)
 etat = "Menu principal"
 police_hp = pygame.font.Font(None, 36)
+police_niveau = pygame.font.Font(None, 36)
 
-murs = [
-    Mur(0, 0, 3000, 70),  # plafond
-    Mur(0, 0, 50, 700),  # mur de gauche
-    Mur(0, 350, 500, 70),  # milieu
-    Mur(0, 650, 3000, 70, 0.5),  # sol bis
-    Mur(2950, 0, 10, 700),  # mur du fond
-]
+gestion_niveaux = GestionNiveaux() 
+balle = Balle(100 , 300)
+bounce = Bounce(balle)
+camera = Camera(largeur, limite_gauche=0, limite_droite=10000)
 
-balle = Balle(100, 100)
-camera = Camera(largeur, limite_gauche=0, limite_droite=3000)
+"""Partie sons faites par Corentin"""
+hit = pygame.mixer.Sound('Sons/hit.wav')
+jump = pygame.mixer.Sound('Sons/jump.wav')
 
-obstacles = [
-    obstacle_sommet([(50, 650), (75, 600), (100, 650)]),  # triangle 1
-    obstacle_sommet([(100, 650), (125, 600), (150, 650)]),  # triangle 2
-    obstacle_sommet([(150, 650), (175, 600), (200, 650)]),  # triangle 3
-]
+"""Volume du son"""
+jump.set_volume(0.5)
+hit.set_volume(0.9)
+
 
 running = True
 dt = 0
@@ -39,53 +37,106 @@ while running:
     if event.type == pygame.QUIT:
       running = False
 
-    if etat == "Menu principal":
-      if interface.bouton_clique(event):
-        etat = "jeu Bounce"
-
-    elif etat == "Game Over":
-      if interfacefinjeu.bouton_clique(event):
-        balle = Balle(100, 100)
-        camera.suivre(balle)
-        etat = "jeu Bounce"
+  if event.type == pygame.KEYDOWN and etat == "jeu Bounce":
+      if event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
+        jump.play()
 
   if etat == "Menu principal":
-    interface.dessiner(screen)
+      if interface.bouton_clique(event):
+        etat = "jeu Bounce" #Corentin
+
+  elif etat == "Game Over":
+      if interfacefinjeu.bouton_clique(event):
+        balle = Balle(6000, 300)
+        bounce = Bounce(balle)
+        gestion_niveaux.reinitialiser_niveau(balle)
+        camera = Camera(largeur, limite_gauche=0, limite_droite=10000 if gestion_niveaux.numero == 1 else gestion_niveaux.limite_droite_n2)
+        camera.suivre(balle)
+        etat = "jeu Bounce" #Corentin
+
+  if etat == "Menu principal":
+    interface.dessiner(screen) #Corentin
 
   elif etat == "jeu Bounce":
     # 1. La balle agit
-    balle.arreter_horizontal()
+    balle.horizontal()
     balle.avancer()
     balle.reculer()
     balle.sauter()
-    balle.plonger()
+    balle.plonger() #JJ
 
-    # 2. Physique puis collisions
-    balle.mettre_a_jour(dt)
-    balle.collisions(murs)
+    if gestion_niveaux.numero == 1:
+      # 2. Physique puis collisions
+      bounce.appliquer(balle, [], [])
+      balle.mettre_a_jour(dt)
+      balle.collisions(gestion_niveaux.murs_n1)
+      gestion_niveaux.checkpoint_n1.verifier_activation(balle) # Ethan JJ
 
-    # 3. Affichage
-    camera.suivre(balle)
+      # 3. Affichage
+      camera.suivre(balle) # Bacary
 
-    screen.fill("skyblue")
-    for mur in murs:
-      mur.dessiner(screen, camera)
-    balle.dessiner(screen, camera)
+      screen.fill("skyblue")
+      for mur in gestion_niveaux.murs_n1:
+        mur.dessiner(screen, camera)
+      gestion_niveaux.checkpoint_n1.dessiner(screen, camera)
+      gestion_niveaux.portail_n1.dessiner(screen, camera)
+      balle.dessiner(screen, camera) # Ethan
 
-    # Vérifier les collisions avec les pics
-    for obstacle in obstacles:
-      obstacle.dessiner(screen, camera)
-      if obstacle.verifier_collision(balle):
-        balle.perdre_hp(obstacle)
+      # Vérifier les collisions avec les pics
+      for obstacle in gestion_niveaux.obstacles_n1:
+        obstacle.dessiner(screen, camera)
+        if obstacle.verifier_collision(balle):
+          balle.perdre_hp(obstacle) #JJ
+          hit.play()
+
+      # Passage au niveau 2
+      if gestion_niveaux.portail_n1.verifier_passage(balle):
+        gestion_niveaux.numero = 2
+        gestion_niveaux.reinitialiser_niveau(balle)
+        camera = Camera(largeur, limite_gauche=0, limite_droite=gestion_niveaux.limite_droite_n2)
+
+    elif gestion_niveaux.numero == 2:
+      bounce.appliquer(balle, [e.rect for e in gestion_niveaux.eaux_n2], [z.rect for z in gestion_niveaux.zones_sans_gravite_n2])
+      balle.mettre_a_jour(dt)
+      balle.collisions(gestion_niveaux.murs_n2)
+      gestion_niveaux.checkpoint_n2.verifier_activation(balle)#Ethan
+
+      camera.suivre(balle) #Baca
+
+      screen.fill("skyblue")
+      for mur in gestion_niveaux.murs_n2:
+        mur.dessiner(screen, camera)
+      for eau in gestion_niveaux.eaux_n2:
+        eau.dessiner(screen, camera)
+      for zone in gestion_niveaux.zones_sans_gravite_n2:
+        zone.dessiner(screen, camera)
+      gestion_niveaux.checkpoint_n2.dessiner(screen, camera)#Ethan
+
+      for powerup in gestion_niveaux.powerups_n2:
+        powerup.verifier_collision(balle, gestion_niveaux.murs_n2)
+        rect_original = powerup.rect.copy()
+        powerup.rect = camera.rect_decale(powerup.rect)
+        powerup.dessiner(screen)
+        powerup.rect = rect_original #Ethan
+
+      balle.dessiner(screen, camera)
+
+      for obstacle in gestion_niveaux.obstacles_n2:
+        obstacle.dessiner(screen, camera)
+        if obstacle.verifier_collision(balle):
+          balle.perdre_hp(obstacle) #Ethan
 
     texte_hp = police_hp.render(f"HP: {balle.hp}", True, (0, 0, 0))
-    screen.blit(texte_hp, (70, 20))
+    screen.blit(texte_hp, (70, 20)) #Corentin
+
+    texte_niv = police_niveau.render(f"Niveau {gestion_niveaux.numero}", True, (0, 0, 0))
+    screen.blit(texte_niv, (850, 20)) #Corentin
 
     if balle.hp <= 0:
       etat = "Game Over"
 
   elif etat == "Game Over":
-    interfacefinjeu.dessiner(screen)
+    interfacefinjeu.dessiner(screen) #Corentin
 
   pygame.display.flip()
   dt = clock.tick(60) / 1000

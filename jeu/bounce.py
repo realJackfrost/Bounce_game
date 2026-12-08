@@ -1,7 +1,6 @@
-#la boucle principale du jeu 
 import pygame
 
-
+"""Cette partie a entierement été réalisée par Corentin"""
 class Bounce:
     def __init__(self, balle):
         self.gravite_normale = balle.gravite
@@ -15,11 +14,11 @@ class Bounce:
             balle.rayon * 2,
         )
 
-    def calculer_masse(self, balle):
+    def masse(self, balle):
         rapport = balle.rayon / self.rayon_depart
         return rapport ** 2
 
-    def adapter_rebond(self, balle, rebond):
+    def rebond(self, balle, rebond):
         rapport = balle.rayon / self.rayon_depart
         facteur = 1 + (rapport - 1) * 0.5
         facteur = max(0.5, min(2.5, facteur))
@@ -44,3 +43,5 @@ class Bounce:
                 elif rapport < 0.9:
                     balle.gravite = 1500
                 return
+
+# Corentin

@@ -2,11 +2,11 @@
 
 # des épines 
 # des perso tueurs mouvants ( certains qui vont de haut en bas, d'autres de bas en haut)
-
+"""La partie obstacle_sommet est réalisée par Bacary. La partie vérifier_collision est réalisée par Jean Jacques """
 import pygame
 
 
-class obstacle_sommet:
+class PIC:
 
   def __init__(self, sommets, couleur=(250, 0, 0), degats=1):
     self.sommets = [pygame.Vector2(s) for s in sommets] 
@@ -56,5 +56,5 @@ class obstacle_sommet:
 
   def dessiner(self, ecran, camera):
     pygame.draw.polygon(
-        ecran, self.couleur, camera.appliquer_sommets(self.sommets)
+        ecran, self.couleur, camera.poligones(self.sommets)
     )

@@ -1,5 +1,5 @@
 import pygame
-
+"""Réalisé par Corentin"""
 class Interface:
     def __init__(self, largeur=1000, hauteur=700):
       self.police = pygame.font.Font(None, 50)

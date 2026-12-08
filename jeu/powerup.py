@@ -1,5 +1,5 @@
 import pygame
-
+"""Réalisé par Ethan"""
 
 class PowerUp:
     """Base : un carré qui disparaît quand on le prend, puis réapparaît."""
@@ -12,7 +12,7 @@ class PowerUp:
         self.retour = 0                     # instant où il redevient actif
         self.police = pygame.font.Font(None, 32)
 
-    def est_actif(self):
+    def actif(self):
         return pygame.time.get_ticks() >= self.retour
 
     def appliquer(self, balle, murs):
@@ -26,12 +26,12 @@ class PowerUp:
             balle.rayon * 2,
             balle.rayon * 2,
         )
-        if self.est_actif() and rect_balle.colliderect(self.rect):
+        if self.actif() and rect_balle.colliderect(self.rect):
             if self.appliquer(balle, murs):
                 self.retour = pygame.time.get_ticks() + self.delai
 
     def dessiner(self, ecran):
-        if not self.est_actif():
+        if not self.actif():
             return
         pygame.draw.rect(ecran, self.couleur, self.rect, border_radius=8)
         pygame.draw.rect(ecran, "white", self.rect, 3, border_radius=8)
@@ -56,7 +56,7 @@ class PowerUpTaille(PowerUp):
         # Annule le grossissement si la balle se retrouve coincée dans un mur
         if nouveau_rayon > ancien_rayon:
             for mur in murs:
-                if mur.isthisCollision(balle) is not None:
+                if mur.zoneballe(balle) is not None:
                     balle.rayon = ancien_rayon
                     return False
         return True
