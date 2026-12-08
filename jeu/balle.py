@@ -88,6 +88,13 @@ class Balle:
     self.hp = max(0, self.hp - obstacle_sommet.degats)
     self.reset()
 
+  def tomber_dans_le_vide(self, limite_y):
+    if (self.position.y - self.rayon) > limite_y:
+      self.hp = max(0,self.hp-1)
+      self.reset()
+      return True
+    return False
+
   def reset(self):
     self.position = self.point_depart.copy()
     self.vitesse = pygame.Vector2(0, 0)

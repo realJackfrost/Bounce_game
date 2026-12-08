@@ -99,6 +99,8 @@ while running:
       bounce.appliquer(balle, [e.rect for e in gestion_niveaux.eaux_n2], [z.rect for z in gestion_niveaux.zones_sans_gravite_n2])
       balle.mettre_a_jour(dt)
       balle.collisions(gestion_niveaux.murs_n2)
+      if balle.tomber_dans_le_vide(hauteur+100):
+        hit.play()
       gestion_niveaux.checkpoint_n2.verifier_activation(balle)#Ethan
 
       camera.suivre(balle) #Baca
