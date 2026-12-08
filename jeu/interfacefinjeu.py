@@ -26,5 +26,4 @@ class Interfacefinjeu:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             return self.bouton_rejouer.collidepoint(event.pos)
             
-        return False 
-    
+        return False

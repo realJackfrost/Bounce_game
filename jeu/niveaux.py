@@ -162,6 +162,8 @@ class GestionNiveaux:
         self.zones_sans_gravite_n2 = [ZoneSansGravite(1900, 70, 1000, 350)]
         self.portail_n1 = Portail(5800, 350)
 
+        self.portail_n2 = Portail(2950, 550)
+
         # Power-ups exclusifs au Niveau 2
         self.powerups_n2 = [
             PowerUpTaille(1600, 550, delta=10),   # Grossir (+)

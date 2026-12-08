@@ -5,6 +5,7 @@ from camera import Camera
 from Interface import Interface
 from interfacefinjeu import Interfacefinjeu
 from niveaux import GestionNiveaux
+from interfaceVictoire import InterfaceVictoire
 
 pygame.init()
 screen = pygame.display.set_mode((1000, 700))
@@ -12,12 +13,13 @@ clock = pygame.time.Clock()
 largeur, hauteur = 1000, 700
 interface = Interface(largeur, hauteur)
 interfacefinjeu = Interfacefinjeu(largeur, hauteur)
+interfaceVictoire = InterfaceVictoire(largeur, hauteur)
 etat = "Menu principal"
 police_hp = pygame.font.Font(None, 36)
 police_niveau = pygame.font.Font(None, 36)
 
-gestion_niveaux = GestionNiveaux() 
-balle = Balle(100 , 300)
+gestion_niveaux = GestionNiveaux()
+balle = Balle(100, 300)
 bounce = Bounce(balle)
 camera = Camera(largeur, limite_gauche=0, limite_droite=10000)
 
@@ -37,15 +39,15 @@ while running:
     if event.type == pygame.QUIT:
       running = False
 
-  if event.type == pygame.KEYDOWN and etat == "jeu Bounce":
+    if event.type == pygame.KEYDOWN and etat == "jeu Bounce":
       if event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
         jump.play()
 
-  if etat == "Menu principal":
+    if etat == "Menu principal":
       if interface.bouton_clique(event):
         etat = "jeu Bounce" #Corentin
 
-  elif etat == "Game Over":
+    elif etat == "Game Over":
       if interfacefinjeu.bouton_clique(event):
         balle = Balle(6000, 300)
         bounce = Bounce(balle)
@@ -53,6 +55,16 @@ while running:
         camera = Camera(largeur, limite_gauche=0, limite_droite=10000 if gestion_niveaux.numero == 1 else gestion_niveaux.limite_droite_n2)
         camera.suivre(balle)
         etat = "jeu Bounce" #Corentin
+
+    elif etat == "Victoire":
+      if interfaceVictoire.bouton_clique(event):
+        gestion_niveaux = GestionNiveaux()
+        balle = Balle(100, 300)
+        bounce = Bounce(balle)
+        camera = Camera(largeur, limite_gauche=0, limite_droite=10000)
+        etat = "jeu Bounce"
+      elif interfaceVictoire.bouton_quitter_clique(event):
+        running = False
 
   if etat == "Menu principal":
     interface.dessiner(screen) #Corentin
@@ -99,9 +111,11 @@ while running:
       bounce.appliquer(balle, [e.rect for e in gestion_niveaux.eaux_n2], [z.rect for z in gestion_niveaux.zones_sans_gravite_n2])
       balle.mettre_a_jour(dt)
       balle.collisions(gestion_niveaux.murs_n2)
-      if balle.tomber_dans_le_vide(hauteur+100):
+      if balle.tomber_dans_le_vide(hauteur + 100):
         hit.play()
-      gestion_niveaux.checkpoint_n2.verifier_activation(balle)#Ethan
+      gestion_niveaux.checkpoint_n2.verifier_activation(balle) #Ethan
+      if gestion_niveaux.checkpoint_n2.active:
+        etat = "Victoire"
 
       camera.suivre(balle) #Baca
 
@@ -112,7 +126,7 @@ while running:
         eau.dessiner(screen, camera)
       for zone in gestion_niveaux.zones_sans_gravite_n2:
         zone.dessiner(screen, camera)
-      gestion_niveaux.checkpoint_n2.dessiner(screen, camera)#Ethan
+      gestion_niveaux.checkpoint_n2.dessiner(screen, camera) #Ethan
 
       for powerup in gestion_niveaux.powerups_n2:
         powerup.verifier_collision(balle, gestion_niveaux.murs_n2)
@@ -139,6 +153,9 @@ while running:
 
   elif etat == "Game Over":
     interfacefinjeu.dessiner(screen) #Corentin
+
+  elif etat == "Victoire":
+    interfaceVictoire.dessiner(screen)
 
   pygame.display.flip()
   dt = clock.tick(60) / 1000
